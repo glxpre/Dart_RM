@@ -16,6 +16,7 @@
 static DJIMotorInstance *Liyuu; // 储能丝杆电机
 static DJIMotorInstance *Reload ; // 换弹电机
 static ServoInstance *Trigger;
+static ServoInstance *Switch;//换弹舵机
 static DMMotorInstance *Stella ;//滑台电机
 // // static servo_instance *lid; 需要增加弹舱盖
 //
@@ -32,9 +33,10 @@ extern uint8_t dart_order;    //镖镖序号
 static float last_reload_size;
 static global_struct *global_map;
 static momoka_Rec_info_t *momokaRec_map;
+static volatile uint8_t debug_angle;
 // dwt定时,计算冷却用
 // static float hibernate_time = 0,last_hibernate_time = 0, dead_time = 0;
-
+Motor_Init_Config_s debug_config;
 void *get_Liyuu() {
     return Liyuu;
 }
@@ -158,14 +160,21 @@ void ShootInit()
         .motor_control_type = CURRENT_CONTROL,
 };
     Reload = DJIMotorInit(&Reload_config);
-
+    debug_config = Reload_config;
     Servo_Init_Config_s trigger_config = {
         .htim = &htim1,
         .Channel = TIM_CHANNEL_1,
         .Servo_type = Servo270,
         .Servo_Angle_Type = Free_Angle_mode,
     };
+    Servo_Init_Config_s switch_config={
+        .htim = &htim1,
+        .Channel = TIM_CHANNEL_3,
+        .Servo_type = Servo180,
+        .Servo_Angle_Type = Free_Angle_mode,
+    };
     Trigger = ServoInit(&trigger_config);
+    Switch = ServoInit(&switch_config);
 
     //换弹归零
     DJIMotorEnable(Reload);
@@ -190,7 +199,9 @@ void ShootTask()
     SubGetMessage(auto_shoot_cmd_sub, &auto_shoot_cmd_recv);
 
     //头上丝杆
-    if (shoot_cmd_recv.liyuu_==Liyuu_DISABLE || shoot_cmd_recv.stella_mode==Lost_Control || shoot_cmd_recv.reload_mode == Reload_disable) {
+    if (shoot_cmd_recv.liyuu_==Liyuu_DISABLE
+        || shoot_cmd_recv.stella_mode==Lost_Control
+        || shoot_cmd_recv.reload_mode == Reload_disable) {
         DJIMotorStop(Liyuu);
 
         DMMotorStop(Stella);
@@ -215,17 +226,31 @@ void ShootTask()
                 DJIMotorSetRef(Liyuu , shoot_cmd_recv.Liyuu_speed);
                 DMMotorSetRef(Stella,shoot_cmd_recv.Stella_speed);
                 if (shoot_cmd_recv.reload!=reload_flag) {
-                    dart_order += 1;
-                    if (dart_order > 4) {
-                        dart_order -= 4;
-                    }
-                    last_reload_size+=90.0f;
+
+                    // switch (switch_flag){
+                    // case 0: last_reload_size+=90.0f;switch_flag++; break;
+                    // case 1: last_reload_size-=90.0f;switch_flag++; break;
+                    // case 2: last_reload_size-=90.0f;switch_flag++; break;
+                    // case 3: last_reload_size+=90.0f;switch_flag=0;break;
+                    // }
                     DJIMotorSetRef(Reload,last_reload_size);
                     reload_flag=shoot_cmd_recv.reload;
+                    //如果遥控器控制换弹舵机
+
+                    // int16_t switch_angle;
+                    // Servo_Motor_FreeAngle_Set(Switch, switch_angle);
                 }
+            switch (global_map->switch_flag)
+            {
+                case 0: Servo_Motor_FreeAngle_Set(Switch,90); break;
+                case 1: Servo_Motor_FreeAngle_Set(Switch,180); break;
+                case 2: Servo_Motor_FreeAngle_Set(Switch,0); break;
+            }
                 //扳机角度设置
-                int16_t angle = (int16_t)roundf(80.0f + 1.6f * shoot_cmd_recv.Trigger_Location); //+ 40.0f);
-                Servo_Motor_FreeAngle_Set(Trigger, angle);
+                int16_t trigger_angle = (int16_t)roundf((80.0f + 1.6f * shoot_cmd_recv.Trigger_Location)/2); //+ 40.0f);
+                Servo_Motor_FreeAngle_Set(Trigger, trigger_angle);
+                // uint8_t a = debug_angle;
+                // Servo_Motor_FreeAngle_Set(Switch,debug_angle);
                 break;
             case AUTO_ON:
                 DJIMotorSetRef(Liyuu,auto_shoot_cmd_recv.Liyuu_speed);

@@ -50,7 +50,6 @@
 /* Ensure definitions are only used by the compiler, and not by the assembler. */
 #if defined(__ICCARM__) || defined(__CC_ARM) || defined(__GNUC__)
   #include <stdint.h>
- #include "SEGGER_SYSVIEW_FreeRTOS.h"
   extern uint32_t SystemCoreClock;
 /* USER CODE BEGIN 0 */
   extern void configureTimerForRunTimeStats(void);
@@ -69,7 +68,7 @@
 #define configTICK_RATE_HZ                       ((TickType_t)1000)
 #define configMAX_PRIORITIES                     ( 7 )
 #define configMINIMAL_STACK_SIZE                 ((uint16_t)128)
-#define configTOTAL_HEAP_SIZE                    ((size_t)24576)
+#define configTOTAL_HEAP_SIZE                    ((size_t)12800)
 #define configMAX_TASK_NAME_LEN                  ( 16 )
 #define configGENERATE_RUN_TIME_STATS            1
 #define configUSE_TRACE_FACILITY                 1
@@ -99,9 +98,6 @@ to exclude the API function. */
 #define INCLUDE_vTaskDelay                   1
 #define INCLUDE_xTaskGetSchedulerState       1
 #define INCLUDE_xQueueGetMutexHolder         1
-
-#define INCLUDE_xTaskGetIdleTaskHandle  1
-#define INCLUDE_pxTaskGetStackStart     1
 
 /* Cortex-M specific definitions. */
 #ifdef __NVIC_PRIO_BITS

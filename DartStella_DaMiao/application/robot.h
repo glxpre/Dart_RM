@@ -21,6 +21,8 @@ typedef struct {
     uint8_t auto_shoot_ready_flag;  //滑台复位标志位
     uint8_t auto_shoot_end_flag;  //发射完毕标志位
     uint8_t auto_routine_end_flag;  //自动逻辑结束标志位
+
+    uint8_t switch_flag;//换弹舵机标志
     Debug_mode auto_debug_mode;
 
     float adv_force_preset;//镖架初始预紧力

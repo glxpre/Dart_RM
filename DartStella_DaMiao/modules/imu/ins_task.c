@@ -37,20 +37,20 @@ static float RefTemp = 40; // 恒温设定温度
 
 static void IMU_Param_Correction(IMU_Param_t *param, float gyro[3], float accel[3]);
 
-static void IMUPWMSet(uint16_t pwm)
-{
-            __HAL_TIM_SetCompare(&htim3, TIM_CHANNEL_4, pwm);
-}
+// static void IMUPWMSet(uint16_t pwm)
+// {
+//             __HAL_TIM_SetCompare(&htim3, TIM_CHANNEL_4, pwm);
+// }
 
 /**
  * @brief 温度控制
  *
  */
-static void IMU_Temperature_Ctrl(void)
-{
-    PIDCalculate(&TempCtrl, BMI088.Temperature, RefTemp);
-    IMUPWMSet(float_constrain(float_rounding(TempCtrl.Output), 0, UINT32_MAX));
-}
+// static void IMU_Temperature_Ctrl(void)
+// {
+//     PIDCalculate(&TempCtrl, BMI088.Temperature, RefTemp);
+//     IMUPWMSet(float_constrain(float_rounding(TempCtrl.Output), 0, UINT32_MAX));
+// }
 
 // 使用加速度计的数据初始化Roll和Pitch,而Yaw置0,这样可以避免在初始时候的姿态估计误差
 static void InitQuaternion(float *init_q4)

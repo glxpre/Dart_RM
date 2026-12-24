@@ -90,10 +90,10 @@ static USBCallback rx_cbk = NULL;
 /* Create buffer for reception and transmission           */
 /* It's up to user to redefine and/or remove those define */
 /** Received data over USB are stored in this buffer      */
-__attribute__((aligned(32))) uint8_t UserRxBufferHS[APP_RX_DATA_SIZE];
+uint8_t UserRxBufferHS[APP_RX_DATA_SIZE];
 
 /** Data to send over USB CDC are stored in this buffer   */
-__attribute__((aligned(32))) uint8_t UserTxBufferHS[APP_TX_DATA_SIZE];
+uint8_t UserTxBufferHS[APP_TX_DATA_SIZE];
 
 /* USER CODE BEGIN PRIVATE_VARIABLES */
 
@@ -264,19 +264,11 @@ static int8_t CDC_Control_HS(uint8_t cmd, uint8_t* pbuf, uint16_t length)
   */
 static int8_t CDC_Receive_HS(uint8_t* Buf, uint32_t *Len)
 {
-  /* 保存接收到的数据长度 */
-  uint16_t data_len = *Len;
-
-  /* 调用回调函数通知上层应用 */
-  if (rx_cbk != NULL) {
-    rx_cbk(data_len);  // 通知应用层有数据到达
-  }
-
-  /* 重新设置缓冲区并准备接收下一个数据包 */
+  /* USER CODE BEGIN 11 */
   USBD_CDC_SetRxBuffer(&hUsbDeviceHS, &Buf[0]);
   USBD_CDC_ReceivePacket(&hUsbDeviceHS);
-
   return (USBD_OK);
+  /* USER CODE END 11 */
 }
 
 /**

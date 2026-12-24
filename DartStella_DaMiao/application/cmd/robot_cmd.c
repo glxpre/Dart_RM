@@ -224,9 +224,15 @@ static void RemoteControlSet() {
         reset_global();
         shoot_cmd_send.auto_mode = AUTO_OFF;
         momokaSendInfo->cmdID = Shoot_Force_change;
+        //换弹舵机控制持续向上为
+        if ((float)rc_data[TEMP].rc.rocker_l1 / 660 > 0.5f){
+            global_map->switch_flag = 1;//
+        }else if ((float)rc_data[TEMP].rc.rocker_l1 / 660 < -0.5f){
+            global_map->switch_flag = 2;
+        }else global_map->switch_flag = 0;
 
-        global_map->adv_dCMD_data = rc_data[TEMP].rc.rocker_r1 ; //右摇杆修改预设拉力
-        global_map->CMD_dPixel_offset= rc_data[TEMP].rc.rocker_l1;
+        global_map->adv_dCMD_data = rc_data[TEMP].rc.rocker_r1 ; //右摇杆上下修改预设拉力
+        global_map->CMD_dPixel_offset= rc_data[TEMP].rc.rocker_l_;//左摇杆水平修改视觉偏差
         global_map->adv_CMD_data += global_map->adv_dCMD_data;
         global_map->CMD_Pixel_offset += global_map->CMD_dPixel_offset;
         // CANCommSend(Cboard_can_comm , (uint8_t *)momokaSendInfo);
